@@ -51,10 +51,5 @@ season = st.radio("Choose a season", names)
 st.metric(f"Average PM2.5 in {season}", round(float(average[season]), 1))
 st.bar_chart(average)
 st.caption("Average of past modelled data, 2023-2025. This is not a forecast.")
-px; z-index: 999;
-    background: {color}; color: white; padding: 16px 22px;
-    border-radius: 14px; font-size: 18px; transition: 0.5s;
-}}
-</style>
-<div class="air-box"><b>PM2.5: {pm:.1f}</b><br>{text}</div>
-""", unsafe_allow_html=True)
+
+
