@@ -39,3 +39,15 @@ if st.button("Predict tomorrow"):
     day["PM2.5"] = model.predict(day[list(values)])
     st.metric(f"Average PM2.5 on {time.iloc[0].date()}", round(float(day["PM2.5"].mean()), 1))
     st.line_chart(day, x="hour", y="PM2.5")
+    st.header("Pollution by season")
+
+history = pd.read_csv("data.csv", parse_dates=["time"])
+names = ["Winter (Dec-Feb)", "Spring (Mar-May)",
+         "Summer (Jun-Aug)", "Autumn (Sep-Nov)"]
+history["season"] = history["time"].dt.month.map(lambda m: names[(m % 12) // 3])
+average = history.groupby("season")["pm2_5"].mean().reindex(names)
+
+season = st.radio("Choose a season", names)
+st.metric(f"Average PM2.5 in {season}", round(float(average[season]), 1))
+st.bar_chart(average)
+st.caption("Average of past modelled data, 2023-2025. This is not a forecast.")
