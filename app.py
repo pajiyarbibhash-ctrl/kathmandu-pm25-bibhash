@@ -29,11 +29,11 @@ def show_card(pm, title):
     st.markdown(
         f'<div class="card" style="background:linear-gradient(135deg,{color},{color}bb)">'
         f'<div>{title}</div>'
-        f'<div><span class="big">{aqi}</span> {label}</div>'
+        f'<div><span class="big">{pm:.1f}</span> PM2.5 (µg/m³)</div>'
+        f'<div style="font-size:20px">AQI {aqi} · {label}</div>'
         '<div class="bar">'
         f'<div class="dot" style="left:{aqi / 5}%"></div></div>'
         f'<div>{advice}</div>'
-        f'<div style="margin-top:8px">PM2.5: <b>{pm:.1f} µg/m³</b></div>'
         '</div>', unsafe_allow_html=True)
 
 
@@ -62,7 +62,7 @@ h1 { text-align: center; color: #0d47a1; }
 .stApp label, .stApp [data-testid="stWidgetLabel"] p { color: #1f2937; }
 .card { color: white; padding: 22px; border-radius: 20px; margin-bottom: 18px;
         box-shadow: 0 8px 20px rgba(0,0,0,.18); }
-.big { font-size: 60px; font-weight: 800; margin-right: 10px; }
+.big { font-size: 120px; line-height: 1.1; font-weight: 800; margin-right: 10px; }
 .bar { position: relative; height: 10px; border-radius: 5px; margin: 8px 0 14px;
        background: linear-gradient(90deg, #4caf50, #ffeb3b, #ff9800, #f44336, #9c27b0, #7e0023); }
 .dot { position: absolute; top: -6px; width: 16px; height: 16px; margin-left: -11px;
@@ -70,6 +70,17 @@ h1 { text-align: center; color: #0d47a1; }
 .stTabs [data-baseweb="tab-list"] { justify-content: center; gap: 24px; }
 .stButton button { width: 100%; border-radius: 12px; background: #0d47a1; color: white; }
 .stButton button p { color: white; }
+[data-testid="stWidgetLabel"] p { font-size: 22px !important; font-weight: 700; }
+[data-testid="stSlider"] [role="group"] > div:first-child > div:first-child {
+    height: 14px !important; border-radius: 7px !important;
+    background: linear-gradient(90deg, #00d232, #a8cc10, #dccfa8, #e5b3ba, #d9b8e0) !important; }
+[data-testid="stSlider"] [role="group"] > div:first-child > div:nth-child(2) {
+    width: 32px !important; height: 32px !important; border-radius: 50% !important;
+    background: white !important; border: 4px solid #000 !important; box-sizing: border-box; }
+[data-testid="stSliderThumbValue"] p { font-size: 22px; font-weight: 700; color: #111; }
+[data-testid="stSliderThumbValue"] { transform: translateY(-16px); }
+[data-testid="stSlider"] [data-testid="stWidgetLabel"] { margin-bottom: 28px; }
+[data-baseweb="select"] { font-size: 20px; }
 </style>
 """, unsafe_allow_html=True)
 st.title("🌤️ Kathmandu PM2.5 Predictor")
@@ -87,8 +98,9 @@ with tab1:
         "hour": right.selectbox("🕗 Time", range(24), index=8,
                                 format_func=lambda h: f"{h % 12 or 12} {'AM' if h < 12 else 'PM'}"),
     }
+    pm = model.predict(pd.DataFrame([values]))[0]
     with card:
-        show_card(model.predict(pd.DataFrame([values]))[0], "Air Quality Index (estimate)")
+        show_card(pm, "Estimate for your choices")
 
 with tab2:
     today = pd.Timestamp.now(tz="Asia/Kathmandu").date()
@@ -109,4 +121,3 @@ with tab3:
     st.bar_chart(average.rename(lambda n: n.split()[0]), color="#1565c0")
 
 st.caption("Uses Open-Meteo modelled data, not station readings. AQI is based on PM2.5 only.")
-
