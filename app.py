@@ -51,3 +51,26 @@ season = st.radio("Choose a season", names)
 st.metric(f"Average PM2.5 in {season}", round(float(average[season]), 1))
 st.bar_chart(average)
 st.caption("Average of past modelled data, 2023-2025. This is not a forecast.")
+pm = float(model.predict(pd.DataFrame([values]))[0])
+
+if pm <= 9:
+    color, text = "#2e9e44", "Good air. Enjoy outdoors."
+elif pm <= 35.4:
+    color, text = "#d4a000", "Moderate air. Sensitive people take care."
+elif pm <= 55.4:
+    color, text = "#e8710a", "Unhealthy for sensitive groups."
+else:
+    color, text = "#d32f2f", "Unhealthy air. Wear a mask outside."
+
+st.markdown(f"""
+<style>
+.stApp {{ background-color: {color}18; }}
+[data-testid="stSlider"] [role="slider"] {{ background-color: {color}; }}
+.air-box {{
+    position: fixed; left: 20px; bottom: 20px; z-index: 999;
+    background: {color}; color: white; padding: 16px 22px;
+    border-radius: 14px; font-size: 18px; transition: 0.5s;
+}}
+</style>
+<div class="air-box"><b>PM2.5: {pm:.1f}</b><br>{text}</div>
+""", unsafe_allow_html=True)
